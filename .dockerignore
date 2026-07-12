@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.git
+.omx
+node_modules
+build
+coverage
+logs
+npm-debug.log*

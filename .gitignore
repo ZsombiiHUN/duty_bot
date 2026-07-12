@@ -133,4 +133,3 @@ public/build/
 # Project Specific
 build/
 dist/
-/prisma/migrations/

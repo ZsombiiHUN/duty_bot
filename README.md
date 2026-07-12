@@ -31,41 +31,41 @@
 ## Installation & Setup
 
 ### Prerequisites
-- Node.js 18+
-- PostgreSQL database
+- Docker Desktop or Docker Engine with Compose
 - A Discord bot token ([guide](https://discordjs.guide/preparations/setting-up-a-bot-application.html))
 
-### 1. Clone & Install
+### Quick setup
+The default installation is self-contained: Docker Compose starts PostgreSQL, applies the committed Prisma migrations, registers the Discord slash commands, and starts the bot.
+
+1. Clone the repository and create your local configuration:
 ```bash
 git clone https://github.com/ZsombiiHUN/duty_bot.git
 cd duty_bot
-npm install
+cp .env.example .env
 ```
 
-### 2. Configure Environment
-Create a `.env` file (see `.env.example`) and set:
+2. Fill in `.env`:
 - `DISCORD_TOKEN` = your Discord bot token
-- `DATABASE_URL` = your PostgreSQL connection string
+- `CLIENT_ID` = your Discord application's ID
 - `DUTY_ROLE_ID` = the role ID for duty eligibility
-- *(Optional: `ALLOWED_SERVER_IDS`, `CLIENT_ID`, etc.)*
+- `POSTGRES_PASSWORD` = a long, unique database password
+- *(Optional: `ALLOWED_SERVER_IDS`)*
 
-### 3. Database Setup
+3. Start everything:
 ```bash
-npx prisma migrate deploy
+docker compose up -d --build
 ```
 
-### 4. Deploy Commands to Discord
-```bash
-npm run deploy-commands
-```
+Use `docker compose logs -f bot` to follow the bot logs. PostgreSQL data is retained in the `postgres-data` Docker volume. To stop the bot without deleting data, run `docker compose down`.
 
-### 5. Start the Bot
-```bash
-npm start
-```
+### First-time setup in Discord
+Use `/setup` as an administrator to configure roles, channels, requirements, and notifications interactively.
 
-### 6. First-Time Setup (Discord)
-Use `/setup` as an admin to configure roles, channels, requirements, and notifications interactively.
+### Existing database installations
+The automatic migration is intended for fresh databases. Back up an existing database before switching to Compose. Because earlier versions did not commit Prisma migrations, an existing database must be baselined against the initial migration before `docker compose up` is used; do not delete the volume or use reset commands to work around a migration error.
+
+### Local development without Docker
+Node.js `>=20.19` and a PostgreSQL database are required. Set `DATABASE_URL` in `.env`, then run `npm install`, `npm run build`, `npm run deploy`, and `npm start` as appropriate. Use `npx prisma migrate dev` only to create a new migration during development; commit the resulting migration directory.
 
 ---
 
@@ -121,41 +121,41 @@ Use `/setup` as an admin to configure roles, channels, requirements, and notific
 ### Telepítés & Beállítás
 
 #### Előfeltételek
-- Node.js 18+
-- PostgreSQL adatbázis
+- Docker Desktop vagy Docker Engine Compose-zal
 - Discord bot token ([útmutató](https://discordjs.guide/preparations/setting-up-a-bot-application.html))
 
-#### 1. Klónozás & Telepítés
+#### Gyors telepítés
+A Docker Compose automatikusan elindítja a PostgreSQL-t, futtatja a Prisma migrációkat, regisztrálja a Discord slash parancsokat és elindítja a botot.
+
+1. Klónozd a tárolót, majd hozd létre a helyi konfigurációt:
 ```bash
 git clone https://github.com/ZsombiiHUN/duty_bot.git
 cd duty_bot
-npm install
+cp .env.example .env
 ```
 
-#### 2. Környezeti változók beállítása
-Hozz létre egy `.env` fájlt (lásd: `.env.example`) és töltsd ki:
+2. Töltsd ki a `.env` fájlt:
 - `DISCORD_TOKEN` = a bot tokened
-- `DATABASE_URL` = PostgreSQL kapcsolat string
+- `CLIENT_ID` = a Discord alkalmazásod azonosítója
 - `DUTY_ROLE_ID` = szolgálati jogosultság szerep ID-ja
-- *(Opcionális: `ALLOWED_SERVER_IDS`, `CLIENT_ID`)*
+- `POSTGRES_PASSWORD` = hosszú, egyedi adatbázis-jelszó
+- *(Opcionális: `ALLOWED_SERVER_IDS`)*
 
-#### 3. Adatbázis migráció
+3. Indíts el mindent:
 ```bash
-npx prisma migrate deploy
+docker compose up -d --build
 ```
 
-#### 4. Parancsok regisztrálása Discordon
-```bash
-npm run deploy-commands
-```
+Naplók megtekintése: `docker compose logs -f bot`. A PostgreSQL adatok a `postgres-data` Docker volume-ban maradnak. Leállítás adatvesztés nélkül: `docker compose down`.
 
-#### 5. Bot indítása
-```bash
-npm start
-```
-
-#### 6. Első beállítás Discordon
+#### Első beállítás Discordon
 Adminisztrátorként használd a `/setup` parancsot a szerepek, csatornák, követelmények és értesítések interaktív beállításához.
+
+#### Meglévő adatbázis használata
+Az automatikus migráció új adatbázisokhoz készült. Compose-ra váltás előtt készíts biztonsági mentést. A korábbi kiadások nem tartalmaztak commitolt Prisma migrációkat, ezért a meglévő adatbázist az első migrációhoz kell baseline-olni a `docker compose up` futtatása előtt; migrációs hiba esetén ne töröld a volume-ot és ne használj reset parancsot.
+
+#### Lokális fejlesztés Docker nélkül
+Node.js `>=20.19` és PostgreSQL szükséges. Állítsd be a `DATABASE_URL` értékét a `.env` fájlban, majd használd az `npm install`, `npm run build`, `npm run deploy` és `npm start` parancsokat. Új migráció készítéséhez fejlesztés közben használd a `npx prisma migrate dev` parancsot, és commitold az elkészült migrációs mappát.
 
 ### Parancsok & Jogosultságok
 
